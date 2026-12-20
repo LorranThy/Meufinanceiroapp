@@ -28,6 +28,11 @@ public class MainActivity extends Activity {
     private String money(double v) {
         return NumberFormat.getCurrencyInstance(new Locale("pt","BR")).format(v);
     }
+    private String moneyInput(double v) {
+        NumberFormat f = NumberFormat.getNumberInstance(new Locale("pt","BR"));
+        f.setMinimumFractionDigits(2); f.setMaximumFractionDigits(2);
+        return f.format(v);
+    }
     private double getDouble(String key, double fallback) {
         return Double.longBitsToDouble(prefs.getLong(key, Double.doubleToLongBits(fallback)));
     }
@@ -138,7 +143,7 @@ public class MainActivity extends Activity {
     }
     private void renderValues() {
         if (totalView == null) return;
-        totalView.setText(money(income - expenses));
+        totalView.setText(money(grossSalary + income - expenses));
         salaryView.setText("Salário bruto configurado: " + money(grossSalary));
         leisureView.setText(money(leisure));
         double threshold = monthlyLeisure * 0.20;
@@ -146,15 +151,32 @@ public class MainActivity extends Activity {
             (leisure <= threshold ? "Atenção: restam 20% ou menos" : "Disponível para usar neste mês"));
     }
     private EditText field(String hint, String value, boolean decimal) {
-        EditText e = new EditText(this); e.setSingleLine(true); e.setText(value); e.setHint(hint);
+        EditText e = new EditText(this); e.setSingleLine(true);
+        e.setText(decimal ? moneyInput(parseText(value, 0)) : value);
+        e.setHint(hint);
         e.setTextColor(WHITE); e.setHintTextColor(MUTED);
         e.setInputType(decimal ? (InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED) : InputType.TYPE_CLASS_NUMBER);
         e.setPadding(18,12,18,12); e.setBackground(shape(Color.rgb(35,42,55),16));
+        if (decimal) {
+            e.setSelectAllOnFocus(true);
+            e.setOnFocusChangeListener((view, focused) -> {
+                if (!focused) {
+                    double amount = parse(e, 0);
+                    e.setText(moneyInput(amount));
+                }
+            });
+        }
         return e;
     }
     private double parse(EditText e, double fallback) {
-        try { return Double.parseDouble(e.getText().toString().trim().replace(",", ".")); }
-        catch(Exception ex) { return fallback; }
+        return parseText(e.getText().toString(), fallback);
+    }
+    private double parseText(String raw, double fallback) {
+        try {
+            String value = raw.trim().replace("R$", "").replace(" ", "");
+            if (value.contains(",")) value = value.replace(".", "").replace(",", ".");
+            return Double.parseDouble(value);
+        } catch(Exception ex) { return fallback; }
     }
     private void showSettings() {
         LinearLayout form = vertical(); form.setPadding(8,4,8,4);
