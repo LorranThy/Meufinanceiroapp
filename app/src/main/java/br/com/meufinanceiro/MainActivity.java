@@ -68,6 +68,10 @@ public class MainActivity extends Activity {
         GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius);
         return d;
     }
+    private GradientDrawable gradient(int start, int end, int radius) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{start,end});
+        d.setCornerRadius(radius); return d;
+    }
     private TextView label(String value, int size, int color, boolean bold) {
         TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -86,34 +90,39 @@ public class MainActivity extends Activity {
     }
     private TextView action(String text, Runnable run) {
         TextView b = label(text, 14, WHITE, true); b.setGravity(Gravity.CENTER);
-        b.setPadding(15,15,15,15); b.setBackground(shape(Color.rgb(43,53,70), 18));
+        b.setPadding(15,16,15,16); b.setBackground(shape(Color.rgb(43,55,75), 18));
+        b.setElevation(2);
         b.setOnClickListener(v -> run.run()); return b;
     }
     private LinearLayout card() {
-        LinearLayout c = vertical(); pad(c,20); c.setBackground(shape(PANEL,24)); return c;
+        LinearLayout c = vertical(); pad(c,22); c.setBackground(shape(PANEL,24));
+        c.setElevation(5); return c;
     }
     private void buildScreen() {
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(BG);
-        page = vertical(); page.setPadding(20,24,20,28); scroll.addView(page);
+        page = vertical(); page.setPadding(22,26,22,32); scroll.addView(page);
         LinearLayout top = horizontal();
         LinearLayout heading = vertical();
         heading.addView(label("MEU FINANCEIRO",12,MUTED,true));
         heading.addView(label("Visão geral",27,WHITE,true));
         top.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         TextView settings = label("⚙",24,WHITE,true); settings.setGravity(Gravity.CENTER);
-        settings.setBackground(shape(PANEL,18)); settings.setPadding(16,12,16,12);
+        settings.setBackground(shape(Color.rgb(35,48,68),18)); settings.setPadding(16,12,16,12);
         settings.setOnClickListener(v -> showSettings());
         top.addView(settings); page.addView(top); addGap(page,22);
 
         LinearLayout totalCard = card();
         totalCard.addView(label("SALDO GERAL",11,MUTED,true));
-        totalView = label("",29,WHITE,true); totalCard.addView(totalView);
+        totalCard.setBackground(gradient(Color.rgb(31,48,76),Color.rgb(20,29,46),26));
+        totalCard.setMinimumHeight(150);
+        totalView = label("",32,WHITE,true); totalCard.addView(totalView);
         addGap(totalCard,8);
         salaryView = label("",13,MUTED,false); totalCard.addView(salaryView);
         page.addView(totalCard); addGap(page,14);
 
         LinearLayout leisureCard = card();
-        leisureCard.setBackground(shape(Color.rgb(23,58,55),24));
+        leisureCard.setBackground(gradient(Color.rgb(20,105,91),Color.rgb(19,61,62),24));
+        leisureCard.setElevation(5);
         leisureCard.addView(label("SEU ORÇAMENTO DE LAZER",11,Color.rgb(171,225,211),true));
         leisureView = label("",30,WHITE,true); leisureCard.addView(leisureView);
         subtitleView = label("",13,Color.rgb(190,218,211),false); leisureCard.addView(subtitleView);
