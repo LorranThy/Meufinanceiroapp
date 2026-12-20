@@ -20,7 +20,8 @@ public class LeisureWidgetProvider extends AppWidgetProvider {
 
     private static void update(Context context, AppWidgetManager manager, int id) {
         SharedPreferences p = context.getSharedPreferences("financeiro", Context.MODE_PRIVATE);
-        double balance = Double.longBitsToDouble(p.getLong("leisure_balance", Double.doubleToLongBits(400.0)));\n        double budget = Double.longBitsToDouble(p.getLong("monthly_leisure", Double.doubleToLongBits(400.0)));
+        double balance = Double.longBitsToDouble(p.getLong("leisure_balance", Double.doubleToLongBits(400.0)));
+        double budget = Double.longBitsToDouble(p.getLong("monthly_leisure", Double.doubleToLongBits(400.0)));
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.leisure_widget);
         views.setTextViewText(R.id.widget_balance, NumberFormat.getCurrencyInstance(new Locale("pt", "BR")).format(balance));
         int color = balance <= 0 ? 0xFFFF5252 : (balance <= budget * 0.20 ? 0xFFFFB74D : 0xFFFFFFFF);
